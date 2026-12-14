@@ -941,6 +941,8 @@ def synthetic_link_gate(appdir: Path, ver: str, work_dir: Path) -> None:
         '#include "layout.h"\n'
         'const RtLayoutEntry rt_layout[] = {{"main", MOD_MAIN_BASE, MOD_MAIN_SIZE}};\n'
         "const int rt_layout_count = 1;\n"
+        'const RtNroLayoutEntry rt_nro_layout[] = {{0, 0, 0, ""}};\n'
+        "const int rt_nro_layout_count = 0;\n"
         "int rt_linked_modules(RtModule *out, int max) { (void)out; (void)max; return 0; }\n"
         'const RtFileHash rt_exefs_sha256[] = {{0, ""}};\n'
         "const int rt_exefs_sha256_count = 0;\n"
