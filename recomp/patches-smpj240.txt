@@ -1,0 +1,17 @@
+# Code patches for Super Mario Party Jamboree - Switch 2 Edition + Jamboree TV 2.4.0.
+# Every original ARM64 instruction word is verified against the user's own ExeFS/NRO at lift time.
+set smpj_fixes TOTK_PATCH_SMPJ 1
+
+# 1. Boot loading screen UI (flow/boot/layout.lyt): skip optional missing text panes instead of aborting
+site smpj_fixes main 0x3ce258 0xb4002ec8 0xb40001c8
+site smpj_fixes main 0x3ce270 0x54002e01 0x54000101
+site smpj_fixes main 0x3ce274 0xb4002de0 0xb40000e0
+site smpj_fixes main 0x3ce2a8 0xb4002c48 0xb40001c8
+site smpj_fixes main 0x3ce2c0 0x54002b81 0x54000101
+site smpj_fixes main 0x3ce2c4 0xb4002b60 0xb40000e0
+
+# 2. Null element pointer guard in main+0x713430 (skip null slot instead of dereferencing +0x20)
+guard smpj_fixes main 0x713430 0x713414 ptr x21 0xf94012b9
+
+# 3. Skip SelectOnlineMatchingType::Create in menu_w00.nro (missing online friend guide asset)
+site smpj_fixes menu_w00 0x087194 0x94007023 0xd503201f

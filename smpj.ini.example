@@ -1,0 +1,42 @@
+# SMPJ-DiceBreaker — Super Mario Party Jamboree (Switch 2 Edition + Jamboree TV)
+# Fresh-install safe defaults. Copy to smpj.ini next to smpj.exe to customize,
+# or press F1 in-game to change settings live.
+
+[display]
+window_size = 1920x1080
+fullscreen = 0
+aspect = fit
+vk_present = fifo
+fps_limit = 60
+
+[graphics]
+resolution = original
+render_scale = game
+upscaler = fsr
+upscaler_preset = quality
+dlss_model = transformer2
+fsr4_model = auto
+sharpness = 80
+fg_mode = off
+fg_mult = 2x
+reflex = off
+antilag2 = off
+xell = off
+framewarp = 0
+aniso = 16
+gpu_mem = auto
+pipe_skip = any
+pipe_prebuild = 1
+
+[ui]
+menu_theme = jamboree
+perf_overlay = off
+language = auto
+
+[audio]
+volume = 100
+audio_channels = stereo
+
+[input]
+pad_layout = auto
+stick_deadzone = 8

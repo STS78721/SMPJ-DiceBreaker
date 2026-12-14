@@ -1,0 +1,126 @@
+name: Release Linux AppImage (Pure-Rust)
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Override release version (leave empty to use titles/smpj.json)"
+        required: false
+        default: ""
+      attach_release:
+        description: "Optional existing GitHub Release tag to attach the AppImage to (e.g. v0.1.1)"
+        required: false
+        default: ""
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  build-appimage:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 90
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Rust stable toolchain
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: x86_64-unknown-linux-gnu
+
+      - name: Cache Cargo registry and build artifacts
+        uses: Swatinem/rust-cache@v2
+
+      - name: Install Linux build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            build-essential cmake meson nasm pkg-config \
+            binutils file python3 \
+            libssl-dev libdrm-dev spirv-tools spirv-headers libvulkan-dev
+
+      - name: Content guard
+        run: python3 tools/check_content.py
+
+      - name: Cache pinned toolchain downloads
+        uses: actions/cache@v4
+        with:
+          path: toolchain/release-dl
+          key: smpj-linux-dl-v1-${{ hashFiles('tools/build_smpj_linux.py') }}
+          restore-keys: |
+            smpj-linux-dl-v1-
+
+      - name: Build and verify Pure-Rust SteelTemple SMPJ-DiceBreaker Linux AppImage
+        run: |
+          ARGS="--out build/release-smpj-linux"
+          if [ -n "${{ inputs.version }}" ]; then
+            ARGS="$ARGS --version ${{ inputs.version }}"
+          fi
+          python3 tools/build_smpj_linux.py $ARGS
+
+      - name: Clean-room AppImage extraction & runtime smoke verification
+        run: |
+          set -euo pipefail
+          WORK="$(mktemp -d /tmp/smpj-clean-XXXXXX)"
+          APPIMG="$(ls build/release-smpj-linux/SteelTemple-SMPJ-DiceBreaker-*-x86_64.AppImage | head -n1)"
+          SHAFILE="${APPIMG}.sha256"
+          cp "$APPIMG" "$SHAFILE" "$WORK/"
+          cd "$WORK"
+          sha256sum -c "$(basename "$SHAFILE")"
+          "./$(basename "$APPIMG")" --appimage-extract
+          # Verify critical Pure-Rust Linux binaries & runtime libraries inside extracted squashfs
+          test -x squashfs-root/AppRun
+          test -x squashfs-root/SMPJLauncher
+          test -x squashfs-root/bin/st-recomp
+          test -x squashfs-root/bin/ns2_xlate
+          test -f squashfs-root/bin/ns2_xlate.id
+          test -x squashfs-root/bin/ninja
+          test -f squashfs-root/bin/libSDL3.so.0
+          test -f squashfs-root/bin/libavcodec.so.61
+          test -f squashfs-root/bin/libavutil.so.59
+          test -f squashfs-root/bin/fsr4/libffx_vk_linux.so
+          test -f squashfs-root/bin/fsr4/amd_fidelityfx_loader_vk.dll
+          test -f squashfs-root/bin/fsr4/amd_fidelityfx_upscaler_vk.dll
+          test -f squashfs-root/bin/fsr4/LICENSE-AMD-FSR-SDK.md
+          test -f squashfs-root/runtime/libsmpjrt.a
+          test -f squashfs-root/title.json
+          test -d squashfs-root/llvm/sysroot
+          # Prove ZERO Python & ZERO .NET inside AppImage
+          test ! -d squashfs-root/python
+          test "$(find squashfs-root -name '*.py' | wc -l)" -eq 0
+          # Clean-room OS-only PATH execution of every Pure-Rust binary + headless AppRun --selftest
+          mkdir -p "$WORK/home"
+          env -i PATH=/usr/bin:/bin HOME="$WORK/home" ./squashfs-root/bin/st-recomp --version
+          env -i PATH=/usr/bin:/bin HOME="$WORK/home" ./squashfs-root/bin/ns2_xlate --probe-nvn2-c0
+          env -i PATH=/usr/bin:/bin HOME="$WORK/home" ./squashfs-root/AppRun --selftest
+          rm -rf "$WORK"
+
+      - name: Upload Linux AppImage artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: SteelTemple-SMPJ-DiceBreaker-Linux-AppImage
+          path: |
+            build/release-smpj-linux/SteelTemple-SMPJ-DiceBreaker-*-x86_64.AppImage
+            build/release-smpj-linux/SteelTemple-SMPJ-DiceBreaker-*-x86_64.AppImage.sha256
+          if-no-files-found: error
+
+      - name: Attach Linux AppImage to GitHub Release (when requested or on tag push)
+        if: inputs.attach_release != '' || startsWith(github.ref, 'refs/tags/v')
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          TAG="${{ inputs.attach_release }}"
+          if [ -z "$TAG" ]; then
+            TAG="${GITHUB_REF#refs/tags/}"
+          fi
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" \
+              build/release-smpj-linux/SteelTemple-SMPJ-DiceBreaker-*-x86_64.AppImage \
+              build/release-smpj-linux/SteelTemple-SMPJ-DiceBreaker-*-x86_64.AppImage.sha256 \
+              --clobber
+          else
+            echo "Release $TAG does not exist yet; AppImage is available as a workflow artifact."
+          fi

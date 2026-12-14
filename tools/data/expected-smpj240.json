@@ -1,0 +1,32 @@
+{
+  "_comment": "Super Mario Party Jamboree - Nintendo Switch 2 Edition + Jamboree TV 2.4.0 ExeFS. Hashes only; no game data.",
+  "short_name": "smpj",
+  "display_name": "Super Mario Party Jamboree - Switch 2 Edition",
+  "title_id": "0400965017338001",
+  "display_version": "2.4.0",
+  "port_version": "0.1.1",
+  "linked_modules": [
+    "main",
+    "subsdk3",
+    "sdk"
+  ],
+  "exefs_sha256": {
+    "main": "02f6ed8b80265f0d2c89dfe31396fc4f31f4ac401d2d79f683392f82a525e018",
+    "main.npdm": "3fea3f91b3319d2fdcb473a95fa17fa115af15ecad2ad5949134231644d9b27c",
+    "rtld": "6d0434fae0cdb276372d66163df4cea2cdddd563422abab98aea561b6e9ad917",
+    "sdk": "4fb4696c50d5cdb0d6c12b79af51269f806c5d608eccbf444f53b858b4711d9c",
+    "subsdk0": "068d5ac0312fe77b542c69f69b143c6084c86860461c547d6b50ea22d06c5089",
+    "subsdk1": "144b59eab4573db6f19a173d74aec224ce8067778080ece41aed941ba21640e6",
+    "subsdk2": "f6f85c8d7ed180cd7229359d9fe5117ad5b0c0f006f6829c38c59f627b910f5c",
+    "subsdk3": "a749420ce73ae7d3c1eb20f07cce735a799402ea760dda7d575401642e43bc44",
+    "subsdk4": "c3ffb4c1ed7328fd6956bc72eb19932dffedababf76ccb42bbbd969b6aaeead6",
+    "subsdk5": "fc3e869037426e9ef66fa9e3b5c918e8d7b8300226bb018da6653a8a50dabdd9"
+  },
+  "wraps": [
+    "f_70004ce780",
+    "f_70004e2044",
+    "f_7000089980",
+    "f_7000091060",
+    "f_7000091138"
+  ]
+}
